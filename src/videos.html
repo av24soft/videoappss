@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AmitIT – Course Videos</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Toastify -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="./videos.css" />
+</head>
+
+<body class="bg-[#0f0f0f] text-white">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-white p-4 flex justify-between items-center shadow-lg">
+
+    <div class="flex items-center gap-3">
+
+      <!-- BACK BUTTON -->
+      <button onclick="history.back()"
+        class="px-3 py-1 rounded-md text-white font-semibold bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:scale-105 transition">
+        ← Back
+      </button>
+
+      <img src="./assets/logo.png" class="h-10" />
+      <h1 class="text-xl font-bold text-[#0a1a44]">AmitIT Videos</h1>
+    </div>
+
+    <div id="batchNavbar" class="flex gap-4"></div>
+
+    <button id="logoutBtn"
+      class="px-5 py-2 rounded-md text-white font-semibold bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:scale-105 transition">
+      Logout
+    </button>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="flex h-[calc(100vh-80px)]">
+
+    <!-- LEFT VIDEO LIST -->
+    <div class="w-1/2 p-6 overflow-y-auto border-r border-[#1f1f1f]">
+      <input id="searchInput" type="text"
+        class="w-full mb-5 px-4 py-2 rounded-lg bg-[#1a1a1a] border border-gray-600 text-white focus:ring-2 focus:ring-indigo-500"
+        placeholder="Search videos..." />
+
+      <div id="videoList" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- RIGHT PLAYER -->
+    <div class="flex-1 p-6">
+      <div id="playerContainer" class="h-full flex items-center justify-center text-gray-400 text-xl">
+        Select a video to start learning 🎬
+      </div>
+    </div>
+
+  </div>
+
+  <script src="./js/videos.js"></script>
+
+  <!-- secureAPI integration -->
+  <script>
+    if (window.secureAPI) {
+      window.secureAPI.onRecorderDetected((proc) => {
+      window.isRecorderRunning = true;
+      sendAudit("SCREEN_RECORDER", document.getElementById("mainVideo"));
+      alert("⚠ Screen Recorder Detected: " + proc + "\nApp will close.");
+      window.secureAPI.forceClose();
+    });
+    }
+
+    function goFullScreen() {
+      if (window.secureAPI) {
+        window.secureAPI.toggleFullScreen();
+      }
+    }
+  </script>
+
+</body>
+</html>

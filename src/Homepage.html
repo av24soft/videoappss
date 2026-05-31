@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Amit IT – Master in Software Development</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .hero-bg {
+      background:
+        radial-gradient(circle at top left, #3b2b8a 0, transparent 40%),
+        radial-gradient(circle at bottom right, #0084c7 0, transparent 45%),
+        #05081a;
+      min-height: 100vh;
+    }
+
+    .dotgrid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .animate-float {
+      animation: float 4s ease-in-out infinite;
+    }
+
+    /* Fullscreen iframe overlay */
+    #meetingOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #05081a;
+      z-index: 9999;
+      display: none;
+    }
+
+    #meetingFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .close-meeting-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10000;
+    }
+
+    /* Initial Popup Styles */
+    #initialPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #05081a;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .popup-loader {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      border-top-color: #ff9a3c;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .popup-iframe {
+      width: 80%;
+      height: 60%;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .popup-timer {
+      margin-top: 10px;
+      color: #ff9a3c;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+    
+    .popup-message {
+      color: #ffffff;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    /* Animated Stats */
+    @keyframes countUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #6c5cff, #ff3fb4);
+    }
+
+    .progress-ring {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+
+    .progress-ring-circle {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      stroke-dasharray: 251;
+      stroke-dashoffset: 251;
+      animation: progress 2s ease-out forwards;
+    }
+
+    @keyframes progress {
+      to { stroke-dashoffset: 62.75; } /* 95% of 251 = 62.75 */
+    }
+
+    .live-indicator {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    .glow-effect {
+      box-shadow: 0 0 20px rgba(108, 92, 255, 0.3);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .glow-effect:hover {
+      box-shadow: 0 0 30px rgba(108, 92, 255, 0.5), 0 0 40px rgba(255, 63, 180, 0.3);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #6c5cff, #ff3fb4, #ff9a3c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      background-size: 200% auto;
+      animation: gradient 3s ease infinite;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .popup-iframe {
+        width: 95%;
+        height: 50%;
+      }
+      
+      .progress-ring {
+        width: 60px;
+        height: 60px;
+      }
+      
+      .progress-ring-circle {
+        stroke-width: 3;
+      }
+      
+      .progress-ring svg {
+        width: 60px;
+        height: 60px;
+      }
+      
+      .progress-ring circle {
+        r: 28;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .popup-iframe {
+        width: 100%;
+        height: 40%;
+        border-radius: 0;
+      }
+      
+      .stat-card {
+        padding: 0.75rem !important;
+      }
+      
+      .grid-cols-2 {
+        gap: 0.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-bg {
+        background:
+          radial-gradient(circle at top left, #3b2b8a 0, transparent 30%),
+          radial-gradient(circle at bottom right, #0084c7 0, transparent 35%),
+          #05081a;
+      }
+      
+      .dotgrid {
+        background-size: 18px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body class="hero-bg text-white min-h-screen">
+
+  <!-- Initial Popup -->
+  <div id="initialPopup">
+    <div class="popup-loader"></div>
+    <p class="popup-message">Loading Amit IT...</p>
+    <iframe id="popupFrame" class="popup-iframe" src="http://103.180.236.80:9096" allow="same-origin"></iframe>
+    <div class="popup-timer" id="popupTimer">5</div>
+  </div>
+
+  <!-- subtle dots overlay -->
+  <div class="fixed inset-0 dotgrid opacity-[0.12] pointer-events-none z-0"></div>
+
+  <!-- Fullscreen Meeting Overlay -->
+  <div id="meetingOverlay">
+    <div class="close-meeting-btn" onclick="closeMeeting()">×</div>
+    <iframe id="meetingFrame" allow="microphone; camera; display-capture"></iframe>
+  </div>
+
+  <main class="relative max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-14 lg:pb-20 z-10">
+    <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+      <!-- LEFT SIDE -->
+      <section class="lg:col-span-7 space-y-4 sm:space-y-6 relative z-10 order-2 lg:order-1">
+        <div
+          class="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/5 border border-white/15 text-xs sm:text-sm text-slate-50/90 w-full sm:w-auto">
+          <span class="mr-2">🚀</span>
+          <span class="truncate">Upgrade your skills! Java Full Stack batch starts 5th Dec</span>
+        </div>
+
+        <header class="space-y-1">
+          <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-tight">
+            <span class="block text-[#ff9a3c]">Master In</span>
+            <span class="block text-[#ff9a3c]">Software Development</span>
+            <span
+              class="block mt-1 sm:mt-2 bg-gradient-to-r from-[#ff6bd5] via-[#ff4da2] to-[#ffd860] bg-clip-text text-transparent text-xl sm:text-2xl md:text-3xl lg:text-4xl">
+              With Amit IT
+            </span>
+          </h1>
+        </header>
+
+        <p class="text-sm sm:text-base md:text-lg text-slate-100/90 max-w-xl">
+          Learn hands-on with <span class="font-semibold">Amit Patil (10+ yrs exp)</span>, real projects, mock
+          interviews, and placement assistance that actually works.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm md:text-base text-slate-100/90">
+          <p class="flex items-start"><span class="mr-2">✓</span> Industry-ready syllabus</p>
+          <p class="flex items-start"><span class="mr-2">✓</span> Live + Offline classes</p>
+          <p class="flex items-start"><span class="mr-2">✓</span> Interview prep & DSA add-ons</p>
+          <p class="flex items-start"><span class="mr-2">✓</span> Lifetime doubt support</p>
+          <p class="flex items-start"><span class="mr-2">✓</span> Enroll Now For 7 Days Free Session</p>
+          <p class="flex items-start"><span class="mr-2">✓</span> Certification & Placement Assistance</p>
+        </div>
+
+        <div class="mt-4 flex flex-col sm:flex-row gap-3 sm:gap-4">
+          <a href="./videos.html"
+            class="inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base font-semibold
+                   bg-gradient-to-r from-[#6c5cff] to-[#ff3fb4] shadow-lg shadow-purple-900/40 hover:scale-[1.02] transition glow-effect">
+            Start Learning
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+
+          <a href="https://wa.me/917507502027?text=Hi%20Amit%20IT%2C%20I%20want%20course%20details"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-3 rounded-full border border-white/20 
+                   text-sm sm:text-base text-slate-100 hover:bg-white/5 transition">
+            WhatsApp Us
+          </a>
+        </div>
+
+      </section>
+
+      <!-- RIGHT SIDE – UNIQUE DASHBOARD CARD -->
+      <aside class="lg:col-span-5 relative z-10 order-1 lg:order-2">
+        <div
+          class="relative rounded-2xl sm:rounded-[26px] bg-slate-950/60 border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)] sm:shadow-[0_22px_80px_rgba(0,0,0,0.75)] p-3 sm:p-4 md:p-5 max-w-md mx-auto animate-float">
+
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="flex items-center gap-1 sm:gap-1.5">
+                <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ff5f57]"></span>
+                <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#febc2e]"></span>
+                <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#28c840]"></span>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-red-500 live-indicator"></span>
+                <span class="text-xs sm:text-sm font-medium">LIVE DASHBOARD</span>
+              </div>
+            </div>
+            <span class="text-xs px-2 py-0.5 sm:px-3 sm:py-1 bg-gradient-to-r from-[#6c5cff]/20 to-[#ff3fb4]/20 border border-white/10 rounded-full whitespace-nowrap">
+              Updated Just Now
+            </span>
+          </div>
+
+          <!-- UNIQUE DASHBOARD CONTENT -->
+          <div id="batchFrame"
+            class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-slate-900 border border-white/10 min-h-[220px] sm:min-h-[280px] md:min-h-[320px] flex flex-col justify-center p-3 sm:p-4 md:p-6">
+            
+            <!-- Progress Ring with 95% -->
+            <div class="flex flex-col sm:flex-row items-center justify-center mb-4 sm:mb-6">
+              <div class="relative mb-4 sm:mb-0">
+                <div class="progress-ring">
+                  <svg width="60" height="60" class="sm:w-16 sm:h-16 md:w-20 md:h-20" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="38" stroke="#1e293b" stroke-width="4" fill="none"/>
+                    <circle cx="40" cy="40" r="38" stroke="url(#gradient)" stroke-width="4" fill="none" 
+                            stroke-linecap="round" class="progress-ring-circle"/>
+                  </svg>
+                  <svg width="0" height="0">
+                    <defs>
+                      <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#6c5cff" />
+                        <stop offset="100%" stop-color="#ff3fb4" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-xl sm:text-2xl font-bold gradient-text">95%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="sm:ml-4 md:ml-6 text-center sm:text-left">
+                <h3 class="text-base sm:text-lg font-bold gradient-text">Success Rate</h3>
+                <p class="text-xs sm:text-sm text-slate-300">Students placed within 6 months</p>
+                <div class="mt-2 flex items-center justify-center sm:justify-start">
+                  <div class="w-24 sm:w-32 bg-slate-700 rounded-full h-1.5 sm:h-2">
+                    <div class="bg-gradient-to-r from-[#6c5cff] to-[#ff3fb4] h-1.5 sm:h-2 rounded-full" style="width: 95%"></div>
+                  </div>
+                  <span class="ml-2 text-xs text-slate-400">95/100</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div class="stat-card bg-gradient-to-br from-blue-500/10 to-blue-600/5 border border-blue-500/20 rounded-lg sm:rounded-xl p-2 sm:p-3 md:p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs sm:text-sm text-slate-400">Avg Salary</div>
+                    <div class="text-lg sm:text-xl md:text-2xl font-bold text-blue-300 mt-0.5 sm:mt-1">₹8.5L</div>
+                    <div class="text-xs text-slate-400 mt-0.5 sm:mt-1">+15% from last year</div>
+                  </div>
+                  <div class="text-xl sm:text-2xl">💰</div>
+                </div>
+              </div>
+
+              <div class="stat-card bg-gradient-to-br from-green-500/10 to-green-600/5 border border-green-500/20 rounded-lg sm:rounded-xl p-2 sm:p-3 md:p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs sm:text-sm text-slate-400">Companies</div>
+                    <div class="text-lg sm:text-xl md:text-2xl font-bold text-green-300 mt-0.5 sm:mt-1">50+</div>
+                    <div class="text-xs text-slate-400 mt-0.5 sm:mt-1">Hiring Partners</div>
+                  </div>
+                  <div class="text-xl sm:text-2xl">🏢</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Join Button -->
+            <button id="openJoinBtn"
+              class="w-full py-2.5 sm:py-3 rounded-lg sm:rounded-xl text-sm sm:text-base font-semibold
+                     bg-gradient-to-r from-[#6c5cff] to-[#ff3fb4] shadow-lg shadow-purple-900/40 
+                     hover:scale-[1.02] transition-all duration-300 glow-effect mt-2">
+              <div class="flex items-center justify-center gap-2 sm:gap-3">
+                <span>🎮 Join Live Session</span>
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+              </div>
+              <div class="text-xs font-normal opacity-90 mt-0.5 sm:mt-1">Free Trial Available</div>
+            </button>
+
+          </div>
+
+          <div class="mt-3 sm:mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs sm:text-sm text-slate-100/90">
+            <div class="flex items-center gap-1.5 sm:gap-2 mb-2 sm:mb-0">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400"></span>
+              <span>Session Recording Available</span>
+            </div>
+            <div class="text-slate-400 text-xs flex items-center gap-1.5 sm:gap-2">
+              <span>📊</span>
+              <span>Real-time Analytics</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- STATS SECTION (Optional - Uncomment if needed)
+    <section class="mt-8 sm:mt-10 md:mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl px-4 py-4 sm:px-5 sm:py-5 text-center">
+        <p class="text-xl sm:text-2xl md:text-3xl font-bold">95%</p>
+        <p class="mt-1 text-xs sm:text-sm text-slate-200/90">Placement Rate</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl px-4 py-4 sm:px-5 sm:py-5 text-center">
+        <p class="text-xl sm:text-2xl md:text-3xl font-bold">8.5 LPA</p>
+        <p class="mt-1 text-xs sm:text-sm text-slate-200/90">Avg Package</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl px-4 py-4 sm:px-5 sm:py-5 text-center">
+        <p class="text-xl sm:text-2xl md:text-3xl font-bold">200+</p>
+        <p class="mt-1 text-xs sm:text-sm text-slate-200/90">Offers last year</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl px-4 py-4 sm:px-5 sm:py-5 text-center">
+        <p class="text-xl sm:text-2xl md:text-3xl font-bold">50+</p>
+        <p class="mt-1 text-xs sm:text-sm text-slate-200/90">Hiring Partners</p>
+      </div>
+    </section>
+    -->
+  </main>
+
+  <!-- ===================== -->
+  <!-- BATCH SELECTION MODAL -->
+  <!-- ===================== -->
+  <div id="batchSelectionModal"
+    class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 px-3 sm:px-4">
+
+    <!-- Modal Content -->
+    <div
+      class="bg-[#0F172A]/90 border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 w-full max-w-lg shadow-xl
+             max-h-[90vh] overflow-y-auto overscroll-contain">
+
+      <h2 class="text-lg sm:text-xl font-bold text-center text-[#00C4F4] mb-4 sm:mb-6">
+        Join Live Class
+      </h2>
+
+      <!-- Batch Grid -->
+      <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
+        <div class="batch-option" data-batch="commonA">
+          <div class="bg-gradient-to-br from-blue-500/20 to-purple-600/20 border border-blue-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-blue-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Common A</p>
+          </div>
+        </div>
+
+        <div class="batch-option" data-batch="commonB">
+          <div class="bg-gradient-to-br from-blue-500/20 to-purple-600/20 border border-blue-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-blue-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Common B</p>
+          </div>
+        </div>
+
+        <div class="batch-option" data-batch="batch10">
+          <div class="bg-gradient-to-br from-green-500/20 to-teal-600/20 border border-green-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-green-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Batch@10</p>
+          </div>
+        </div>
+
+        <div class="batch-option" data-batch="batch11">
+          <div class="bg-gradient-to-br from-green-500/20 to-teal-600/20 border border-green-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-green-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Batch@11</p>
+          </div>
+        </div>
+
+        <div class="batch-option" data-batch="batch12">
+          <div class="bg-gradient-to-br from-orange-500/20 to-red-600/20 border border-orange-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-orange-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Batch@12</p>
+          </div>
+        </div>
+
+        <div class="batch-option" data-batch="batch13">
+          <div class="bg-gradient-to-br from-orange-500/20 to-red-600/20 border border-orange-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-orange-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Batch@13</p>
+          </div>
+        </div>
+        <div class="batch-option" data-batch="batch14">
+          <div class="bg-gradient-to-br from-purple-500/20 to-pink-600/20 border border-purple-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-purple-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Batch@14</p>
+          </div>
+        </div>
+        <div class="batch-option" data-batch="batch1">
+          <div class="bg-gradient-to-br from-purple-500/20 to-pink-600/20 border border-purple-500/30 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center cursor-pointer hover:bg-purple-500/10 transition">
+            <p class="font-semibold text-white text-sm sm:text-base">Batch@1</p>
+          </div>
+        </div>
+      </div>
+
+      <input
+        id="userNameInput"
+        type="text"
+        placeholder="Enter your full name"
+        class="w-full px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg bg-slate-800 border border-white/10 text-white mb-3 sm:mb-4 text-sm sm:text-base"
+      />
+
+      <div id="apiResponseMessage" class="hidden mb-3 sm:mb-4 p-2.5 sm:p-3 rounded-lg border">
+        <p class="text-xs sm:text-sm" id="responseText"></p>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="closeBatchSelection()" class="px-4 py-1.5 sm:px-5 sm:py-2 rounded-lg bg-gray-600 text-white text-sm sm:text-base hover:bg-gray-700 transition">
+          Cancel
+        </button>
+        <button id="joinMeetingBtn" onclick="joinMeeting()"
+          class="px-4 py-1.5 sm:px-5 sm:py-2 rounded-lg bg-gradient-to-r from-[#6c5cff] to-[#ff3fb4] text-white text-sm sm:text-base opacity-50 cursor-not-allowed hover:scale-105 transition"
+          disabled>
+          Join Now
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- POPUP TIMER SCRIPT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const initialPopup = document.getElementById('initialPopup');
+      const popupTimer = document.getElementById('popupTimer');
+      let seconds = 5;
+      
+      // Countdown timer
+      const timerInterval = setInterval(function() {
+        seconds--;
+        popupTimer.textContent = seconds;
+        
+        if (seconds <= 0) {
+          clearInterval(timerInterval);
+          // Hide popup with fade effect
+          initialPopup.style.opacity = '0';
+          initialPopup.style.transition = 'opacity 0.5s ease';
+          
+          setTimeout(function() {
+            initialPopup.style.display = 'none';
+            // Re-enable scrolling
+            document.body.style.overflow = 'auto';
+          }, 500);
+        }
+      }, 1000);
+      
+      // Prevent scrolling while popup is shown
+      document.body.style.overflow = 'hidden';
+    });
+  </script>
+
+  <!-- BATCH JOIN LOGIC -->
+  <script>
+    const batchSelectionModal = document.getElementById("batchSelectionModal");
+    const joinMeetingBtn = document.getElementById("joinMeetingBtn");
+    const apiResponseMessage = document.getElementById("apiResponseMessage");
+    const responseText = document.getElementById("responseText");
+    const userNameInput = document.getElementById("userNameInput");
+    const meetingOverlay = document.getElementById("meetingOverlay");
+    const meetingFrame = document.getElementById("meetingFrame");
+
+    // API ENDPOINTS FOR EACH BATCH - USER JOIN (NOT HOST)
+    // const BATCH_API_ENDPOINTS = {
+    //   commonA: "https://amitit.com:8081/api/bbb/CommonA",
+    //   commonB: "https://amitit.com:8081/api/bbb/Commonb",
+    //   batch10: "https://amitit.com:8081/api/bbb/Batch10",
+    //   batch11: "https://amitit.com:8081/api/bbb/Batch11",
+    //   batch12: "https://amitit.com:8081/api/bbb/Batch12",
+    //   batch13: "https://amitit.com:8081/api/bbb/Batch13",
+    //   batch14: "https://amitit.com:8081/api/bbb/Batch14"
+    // };
+
+    const BATCH_API_ENDPOINTS = {
+      commonA: "http:/103.180.236.80:9095/api/bbb/CommonA",
+      commonB: "http:/103.180.236.80:9095/api/bbb/Commonb",
+      batch10: "http:/103.180.236.80:9095/api/bbb/Batch10",
+      batch11: "http:/103.180.236.80:9095/api/bbb/Batch11",
+      batch12: "http:/103.180.236.80:9095/api/bbb/Batch12",
+      batch13: "http:/103.180.236.80:9095/api/bbb/Batch13",
+      batch14: "http:/103.180.236.80:9095/api/bbb/Batch14"
+    };
+
+    let selectedBatch = null;
+
+    // Open batch selection modal
+    document.getElementById("openJoinBtn").onclick = () => {
+      openBatchSelection();
+    };
+
+    function openBatchSelection() {
+      // Reset everything
+      selectedBatch = null;
+      userNameInput.value = '';
+      joinMeetingBtn.disabled = true;
+      joinMeetingBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      joinMeetingBtn.classList.remove('opacity-100', 'cursor-pointer');
+      joinMeetingBtn.textContent = "Join Now";
+      
+      // Hide response message
+      apiResponseMessage.classList.add('hidden');
+      
+      // Remove previous selections
+      document.querySelectorAll('.batch-option').forEach(item => {
+        item.querySelector('div').classList.remove('border-2', 'border-yellow-400', 'bg-blue-500/20');
+      });
+      
+      batchSelectionModal.classList.remove("hidden");
+      batchSelectionModal.classList.add("flex");
+    }
+
+    function closeBatchSelection() {
+      batchSelectionModal.classList.add("hidden");
+      batchSelectionModal.classList.remove("flex");
+    }
+
+    // Batch selection
+    document.querySelectorAll('.batch-option').forEach(item => {
+      item.addEventListener('click', function() {
+        const batch = this.getAttribute('data-batch');
+        selectedBatch = batch;
+        
+        // Update UI
+        document.querySelectorAll('.batch-option').forEach(i => {
+          i.querySelector('div').classList.remove('border-2', 'border-yellow-400', 'bg-blue-500/20');
+        });
+        this.querySelector('div').classList.add('border-2', 'border-yellow-400', 'bg-blue-500/20');
+        
+        // Enable join button if name is entered
+        checkJoinButtonState();
+        
+        // Show selection message
+        responseText.textContent = `✅ Selected ${getBatchDisplayName(batch)}`;
+        responseText.className = "text-green-300";
+        apiResponseMessage.className = "mb-4 p-3 rounded-lg bg-green-900/30 border border-green-500/50";
+        apiResponseMessage.classList.remove('hidden');
+      });
+    });
+
+    // Check name input
+    userNameInput.addEventListener('input', checkJoinButtonState);
+
+    function checkJoinButtonState() {
+      if (selectedBatch && userNameInput.value.trim()) {
+        joinMeetingBtn.disabled = false;
+        joinMeetingBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        joinMeetingBtn.classList.add('opacity-100', 'cursor-pointer');
+      } else {
+        joinMeetingBtn.disabled = true;
+        joinMeetingBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        joinMeetingBtn.classList.remove('opacity-100', 'cursor-pointer');
+      }
+    }
+
+    // Get display name for batch
+    function getBatchDisplayName(batchCode) {
+      const names = {
+        commonA: "Common A",
+        commonB: "Common B",
+        batch10: "Batch@10",
+        batch11: "Batch@11",
+        batch12: "Batch@12",
+        batch13: "Batch@13",
+        batch14: "Batch@14",
+        batch1: "Batch@1"
+      };
+      return names[batchCode] || batchCode;
+    }
+
+    // Join meeting as user
+    async function joinMeeting() {
+      const name = userNameInput.value.trim();
+      
+      if (!name) {
+        showError("❌ Please enter your name");
+        return;
+      }
+
+      if (!selectedBatch) {
+        showError("❌ Please select a batch");
+        return;
+      }
+
+      const apiBaseUrl = BATCH_API_ENDPOINTS[selectedBatch];
+      
+      if (!apiBaseUrl) {
+        showError("❌ API endpoint not configured for this batch");
+        return;
+      }
+
+      // Construct the correct API URL for user join
+      const apiUrl = `${apiBaseUrl}/${encodeURIComponent(name)}/join`;
+      console.log(`Calling API: ${apiUrl}`);
+
+      // Show loading state
+      joinMeetingBtn.disabled = true;
+      joinMeetingBtn.textContent = "Connecting...";
+      showMessage("⏳ Connecting to meeting...", "yellow");
+
+      try {
+        // Call the API endpoint
+        const response = await fetch(apiUrl, {
+          method: 'GET',
+          headers: {
+            'Accept': 'text/plain,application/json,text/xml'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`API returned status: ${response.status}`);
+        }
+
+        // Get response as text
+        const responseData = await response.text();
+        console.log('API Response:', responseData);
+
+        let joinUrl = responseData.trim();
+
+        // Check if it's a valid URL
+        if (joinUrl && (joinUrl.startsWith('http://') || joinUrl.startsWith('https://'))) {
+          // Success - show meeting in overlay
+          showMeeting(joinUrl);
+          closeBatchSelection();
+        } else {
+          // Try to parse as JSON
+          try {
+            const jsonData = JSON.parse(responseData);
+            if (jsonData && jsonData.joinUrl) {
+              showMeeting(jsonData.joinUrl);
+              closeBatchSelection();
+            } else if (jsonData && jsonData.url) {
+              showMeeting(jsonData.url);
+              closeBatchSelection();
+            } else {
+              throw new Error("No join URL in response");
+            }
+          } catch (jsonError) {
+            // Try to parse as XML
+            if (responseData.includes('<?xml') || responseData.includes('<response>')) {
+              const parser = new DOMParser();
+              const xmlDoc = parser.parseFromString(responseData, "text/xml");
+              const urlElement = xmlDoc.querySelector('url') || xmlDoc.querySelector('joinUrl');
+              
+              if (urlElement && urlElement.textContent) {
+                showMeeting(urlElement.textContent);
+                closeBatchSelection();
+              } else {
+                throw new Error("No URL found in XML response");
+              }
+            } else {
+              throw new Error("Invalid response format");
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error joining meeting:', error);
+        showError(`❌ Failed to join: ${error.message}`);
+        
+        // Reset button
+        joinMeetingBtn.disabled = false;
+        joinMeetingBtn.textContent = "Join Now";
+        checkJoinButtonState();
+      }
+    }
+
+    // Show meeting in fullscreen overlay
+    function showMeeting(meetingUrl) {
+      console.log('Opening meeting URL:', meetingUrl);
+      meetingFrame.src = meetingUrl;
+      meetingOverlay.style.display = 'block';
+      document.body.style.overflow = 'hidden'; // Prevent scrolling
+    }
+
+    // Close meeting overlay
+    function closeMeeting() {
+      meetingFrame.src = '';
+      meetingOverlay.style.display = 'none';
+      document.body.style.overflow = 'auto'; // Re-enable scrolling
+    }
+
+    // Helper functions for messages
+    function showMessage(message, color = "green") {
+      responseText.textContent = message;
+      responseText.className = color === "yellow" ? "text-yellow-300 text-xs sm:text-sm" : "text-green-300 text-xs sm:text-sm";
+      apiResponseMessage.className = color === "yellow" 
+        ? "mb-3 sm:mb-4 p-2.5 sm:p-3 rounded-lg bg-yellow-900/30 border border-yellow-500/50" 
+        : "mb-3 sm:mb-4 p-2.5 sm:p-3 rounded-lg bg-green-900/30 border border-green-500/50";
+      apiResponseMessage.classList.remove('hidden');
+    }
+
+    function showError(message) {
+      responseText.textContent = message;
+      responseText.className = "text-red-300 text-xs sm:text-sm";
+      apiResponseMessage.className = "mb-3 sm:mb-4 p-2.5 sm:p-3 rounded-lg bg-red-900/30 border border-red-500/50";
+      apiResponseMessage.classList.remove('hidden');
+    }
+
+    // Close modal when clicking outside
+    batchSelectionModal.addEventListener('click', (e) => {
+      if (e.target === batchSelectionModal) {
+        closeBatchSelection();
+      }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !batchSelectionModal.classList.contains('hidden')) {
+        closeBatchSelection();
+      }
+    });
+  </script>
+</body>
+</html>

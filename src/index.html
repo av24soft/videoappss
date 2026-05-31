@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>AmitIT – Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Toastify -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <link rel="stylesheet" href="./login.css" />
+</head>
+
+<!-- ONLY CHANGE ADDED HERE ⬇️ -->
+<body class="min-h-screen bg-[#0A1A44] text-white flex justify-center items-center">
+
+  <div class="max-w-7xl mx-auto px-6 py-10 grid lg:grid-cols-12 gap-10 items-center">
+    <!-- LEFT HERO CONTENT -->
+    <div class="lg:col-span-7">
+      <!-- LOGO MIDDLE SECTION -->
+      
+          <h1 class="font-extrabold leading-tight text-4xl md:text-6xl relative">
+
+            <!-- CENTER LOGO ABOVE TEXT -->
+            <div class="w-full flex justify-center mb-4">
+              <img src="./assets/logo.png"
+                alt="Amit IT Logo"
+                class="w-32 md:w-40 drop-shadow-[0_0_15px_white]" />
+            </div>
+
+            <span class="block text-[#FF7A00]">Master Software</span>
+            <span class="block text-[#00C4F4] mt-2">Development with</span>
+            <span class="block text-[#00C4F4] mt-1">Amit IT</span>
+          </h1>
+
+
+      <p class="mt-6 text-lg max-w-2xl text-[#E0E8FF]/90">
+        Learn hands-on with <strong class="text-white">Amit Patil</strong> (10+ yrs exp).  
+        Real projects, mock interviews & placement support.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mt-6 text-[#E0E8FF] text-sm">
+        <p>✓ Industry-ready syllabus</p>
+        <p>✓ Live + Offline classes</p>
+        <p>✓ DSA + Interview prep</p>
+        <p>✓ Lifetime doubt support</p>
+        <p>✓ 7 Days Free Session</p>
+        <p>✓ Placement Assistance</p>
+      </div>
+    </div>
+
+    <!-- LOGIN CARD -->
+    <div class="login-card lg:col-span-5 rounded-2xl bg-[#0F172A]/70 border border-white/10 shadow-2xl p-8 backdrop-blur-xl relative">
+
+      <!-- SPEECH BUBBLE -->
+      <div id="robotSpeech" class="speech-bubble opacity-0">
+        👋 Welcome Back!
+      </div>
+
+      <!-- ROBOT -->
+      <div class="flex justify-center mb-4">
+        <img src="./assets/robot.gif" id="robot" class="w-32 h-32 robot-idle drop-shadow-xl" />
+      </div>
+
+      <h2 class="text-2xl font-bold text-center text-[#00C4F4] mb-6">
+        Welcome Back 👋
+      </h2>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="space-y-5">
+
+        <div>
+          <label class="text-[#DCE7FF] text-sm mb-1 block">Email</label>
+          <input id="email" type="email" required
+            class="w-full px-4 py-3 bg-[#0A1A44] border border-[#1CAFFF]/40 rounded-lg text-white focus:ring-2 focus:ring-[#1CAFFF]"
+            placeholder="Enter your email" />
+        </div>
+
+        <div>
+          <label class="text-[#DCE7FF] text-sm mb-1 block">Password</label>
+          <div class="relative">
+            <input id="password" type="password" required
+              class="w-full px-4 py-3 pr-12 bg-[#0A1A44] border border-[#1CAFFF]/40 rounded-lg text-white focus:ring-2 focus:ring-[#1CAFFF]"
+              placeholder="Enter password" />
+
+            <button type="button" id="togglePassword"
+              class="absolute top-3 right-3 text-[#8FAED1] text-xl hover:text-white">👁️</button>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center text-sm text-[#DCE7FF]/80">
+          <label class="flex gap-2 items-center">
+            <input type="checkbox" class="accent-[#1CAFFF]" /> Remember me
+          </label>
+          <a href="#" class="hover:text-[#1CAFFF]">Forgot Password?</a>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#FF7A00] to-[#FF4D00] hover:scale-[1.03] transition">
+          Login
+        </button>
+
+        <button type="button" id="signupBtn"
+          class="w-full py-3 rounded-xl font-semibold border border-[#1CAFFF] text-[#1CAFFF] hover:bg-[#1CAFFF] hover:text-white transition">
+          Create New Account
+        </button>
+
+      </form>
+    </div>
+
+  </div>
+
+  <script src="./js/api.js?v=4.0.1"></script>
+  <script src="./js/login.js?v=4.0.1"></script>
+
+  <script>
+    // ROBOT + PASSWORD EVENTS
+    const pass = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+    const robot = document.getElementById("robot");
+    const bubble = document.getElementById("robotSpeech");
+
+    function robotSpeak(text) {
+      bubble.innerText = text;
+      bubble.classList.add("opacity-100");
+      bubble.classList.remove("opacity-0");
+
+      setTimeout(() => {
+        bubble.classList.remove("opacity-100");
+        bubble.classList.add("opacity-0");
+      }, 2000);
+    }
+
+    toggle.onclick = () => {
+      pass.type = pass.type === "password" ? "text" : "password";
+
+      robot.classList.remove("robot-idle");
+      robot.classList.add("robot-active");
+
+      robotSpeak(pass.type === "password" ? "Password Hidden 🔒" : "Password Visible 👀");
+
+      setTimeout(() => {
+        robot.classList.remove("robot-active");
+        robot.classList.add("robot-idle");
+      }, 1200);
+    };
+
+    // SIGNUP → REDIRECT
+    document.getElementById("signupBtn").onclick = () => {
+      robotSpeak("Redirecting… 🤖");
+      setTimeout(() => {
+        window.location.href = "https://www.amitit.com";
+      }, 800);
+    };
+  </script>
+
+  <script>
+    // Login Success Observer
+    const observer = new MutationObserver(() => {
+      const toast = document.querySelector(".toastify");
+      if (toast && toast.innerText.includes("Login successful")) {
+        const modal = document.getElementById("successModal");
+        modal.classList.remove("opacity-0", "pointer-events-none");
+
+        setTimeout(() => {
+          modal.classList.add("opacity-0", "pointer-events-none");
+        }, 1100);
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+  </script>
+
+</body>
+</html>

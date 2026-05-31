@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Amit IT – Join Meeting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      background: #0A0F1F;
+      color: white;
+      font-family: system-ui, sans-serif;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center">
+
+  <!-- BACK BUTTON -->
+  <button id="backBtn"
+    class="fixed top-4 left-4 bg-white text-black font-semibold px-4 py-2 rounded-lg shadow-lg hover:scale-105 transition">
+    ⬅ Back
+  </button>
+
+  <!-- MEET LOADER TEXT -->
+  <div id="loadingBox" class="mt-20 text-center">
+    <h2 class="text-xl font-semibold text-gray-200">Opening Meeting…</h2>
+    <p class="text-sm text-gray-400 mt-2">Please wait</p>
+  </div>
+
+  <!-- JS LOGIC -->
+  <script>
+    // Receive the meet link that was passed from index.html
+    const urlParams = new URLSearchParams(window.location.search);
+    const meetUrl = urlParams.get("url");
+
+    // Back button → go back to home page
+    document.getElementById("backBtn").onclick = () => {
+      window.secureAPI.openMeet("file://" + __dirname.replace("\\", "/") + "/index.html");
+    };
+
+    // Open the meeting inside Electron app
+    if (meetUrl) {
+      setTimeout(() => {
+        window.secureAPI.openMeet(meetUrl);
+      }, 500);
+    } else {
+      document.getElementById("loadingBox").innerHTML = `
+        <p class="text-red-400 text-lg font-semibold">Invalid Meeting Link ❌</p>
+      `;
+    }
+  </script>
+
+</body>
+
+</html>

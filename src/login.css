@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Poppins", sans-serif;
+}
+/* Floating login card */
+.login-card {
+  border-radius: 20px;
+  animation: glow 4s infinite ease-in-out;
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 12px rgba(0,196,244,0.25); }
+  50% { box-shadow: 0 0 28px rgba(0,196,244,0.75); }
+  100% { box-shadow: 0 0 12px rgba(0,196,244,0.25); }
+}
+
+/* Robot Idle */
+.robot-idle {
+  animation: robotIdle 3s ease-in-out infinite;
+}
+
+@keyframes robotIdle {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Robot Active */
+.robot-active {
+  animation: robotActive 0.35s ease-in-out infinite;
+}
+
+@keyframes robotActive {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(6deg); }
+  50% { transform: rotate(0deg) scale(1.08); }
+  75% { transform: rotate(-6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Speech bubble */
+.speech-bubble {
+  position: absolute;
+  top: -20px;
+  right: 10px;
+  background: #1caeff;
+  color: #001d36;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity .4s ease;
+  box-shadow: 0 0 12px rgba(0,196,244,0.5);
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #1caeff;
+}
+
+/* Placeholder */
+input::placeholder {
+  color: #9bbadd;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  .login-card { padding: 2rem; }
+  .speech-bubble { right: 50%; transform: translateX(50%); }
+}
+
+/* Success Popup Animation */
+@keyframes popIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: popIn 0.4s ease-out forwards;
+}
+
+/* Modal fade transition */
+#successModal {
+  transition: opacity .35s ease;
+}

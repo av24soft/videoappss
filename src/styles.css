@@ -1,0 +1,132 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: #e5e7eb;
+  font-family: "Poppins", sans-serif;
+  overflow: hidden;
+}
+
+/* WATERMARK */
+#watermark {
+  position: fixed;
+  top: 10%;
+  left: 5%;
+  font-size: 24px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.12);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* MAIN WRAPPER */
+.main-wrapper {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* CAMERA BOX */
+.camera-box {
+  width: 420px;
+  height: 320px;
+  background: #020617;
+  border-radius: 16px;
+  border: 2px solid #1d4ed8;
+  box-shadow: 0 0 40px rgba(59,130,246,0.4);
+  overflow: hidden;
+  position: relative;
+}
+
+#cameraPreview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cam-label {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,23,42,0.8);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(148,163,184,0.8);
+}
+
+.info {
+  font-size: 13px;
+  max-width: 520px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* BLOCK OVERLAY */
+#blockOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+#blockOverlay.hidden {
+  display: none;
+}
+
+.overlay-content {
+  background: #020617;
+  border-radius: 18px;
+  padding: 24px 30px;
+  text-align: center;
+  border: 1px solid #ef4444;
+  box-shadow: 0 0 40px rgba(248,113,113,0.6);
+}
+
+.overlay-content h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.overlay-content p {
+  font-size: 14px;
+  color: #e5e7eb;
+  margin-bottom: 16px;
+}
+
+#closeAppBtn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(to right, #ef4444, #f97316);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+#closeAppBtn:hover {
+  transform: translateY(-1px);
+}
+
+/* BLUR BODY WHEN RECORDER DETECTED */
+body.blurred {
+  filter: blur(18px);
+}
